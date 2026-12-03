@@ -6,6 +6,7 @@ class Knight{
             [1, 2], [-1, 2], [-1, -2], [1, -2],
             [2, 1], [-2, 1], [-2, -1], [2, -1]
         ]
+        this.visited = [];
         this.shortestPath = [];
     }
     #includes(arr, square){
@@ -45,15 +46,19 @@ class Knight{
       // Push Start Node
         queue.push({square: start, path: [start]});
       // Loops over queue as long as it is not empty
-        do{
-        if (head > 1000) return "OVER LIMIT";
-        // Conditional check for target
-        if (this.#sameSquare(queue[head].square, end)){
-            if (this.shortestPath.length == 0)
-            this.shortestPath[0] = queue[head].path;
-            else if (this.shortestPath[0].length > queue[head].path)
-            this.shortestPath[0] = queue[head].path;            
-          // return queue[head].path;
+        do {
+            if (head > 1000) return "OVER LIMIT";
+            // Conditional check if target square was reached
+            if (this.#sameSquare(queue[head].square, end)){
+                // If path tracker is empty
+                if (this.shortestPath.length == 0)
+                    // Assign the path leading to target square as the first element
+                    this.shortestPath[0] = queue[head].path;
+                // Otherwise if the path tracker contain many paths that lead to the target square 
+                else if (this.shortestPath[0].length > queue[head].path.length)
+                    // Assign whichever path that is the shortest as THE first element in the tracker 
+                    this.shortestPath[0] = queue[head].path;            
+            // return queue[head].path;
         }
         // create nodes
         let childSquares = this.#returnPotentialSquares(queue[head].square);
@@ -62,14 +67,20 @@ class Knight{
         childSquares.forEach((square) => {
           // If square is present in queue[head].path then ignore
             if (this.#includes(queue[head].path, square)) return
+            // Log square as visited as soon as it is being processed
+            if (!this.#includes(this.visited, square))
+                this.visited.push(square);
+            else
+                // If square is present in visited then ignore
+                return
           // Otherwise create the object
             let sq = {square: square, path: [...queue[head].path, square]};
           // Enqueue the object
+            console.log("Square of: ", sq.square, "Path of: ", sq.path);
             queue.push(sq);
         });
         // Move onto the next node in the queue
-        console.log(`HEAD: ${head}`, "QUEUE[HEAD].SQUARE: ", queue[head].square);
-        console.log("Path: ", queue[head].path);
+        console.log("Queue now is composed of #: ", queue.length, " Elements", "Head of: ", head);
         head++;
         } while(queue[head] != undefined);
     
@@ -90,3 +101,4 @@ class Knight{
 let k = new Knight();
 console.log(k.knightTravails([0, 0], [7, 7]));
 console.log(k.shortestPath);
+console.log(k.visited);
