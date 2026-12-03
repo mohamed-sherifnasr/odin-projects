@@ -2,10 +2,19 @@
 // Knight
 class Knight{
     constructor(){
-    this.moves = [
-        [1, 2], [-1, 2], [-1, -2], [1, -2],
-        [2, 1], [-2, 1], [-2, -1], [2, -1]
-    ]
+        this.moves = [
+            [1, 2], [-1, 2], [-1, -2], [1, -2],
+            [2, 1], [-2, 1], [-2, -1], [2, -1]
+        ]
+        this.shortestPath = [];
+    }
+    #includes(arr, square){
+        return arr.some((el) => this.#sameSquare(el, square))
+    }
+    #returnPotentialSquares(start){
+        let moves = this.#applyMove(start);
+        let x = this.#dropInvalid(moves);
+        return x
     }
     #applyMove(start){
     // [1, 2]
@@ -17,19 +26,67 @@ class Knight{
         (move[1] < 8 && move[1] >= 0))
         })
     }
-  // [1, 2]
-    oneStep(start){
-    // (1) Take in Origin
-    // (2) Apply Movement
-    // (3) Calculate Output
-    // (4) Make sure it aligns with board constraints
-    // (5) return output
+    #sameSquare(sq1, sq2){
+        if (sq1[0] === sq2[0] && sq1[1] === sq2[1]) return true
+        return false
     }
-}
+  // [1, 2]
+    knightTravails(start, end){
+      // Create Path
+    let node = {path: start};
+    //  check target square if found in current node
+    if (this.#sameSquare(start, end)){
+      // if yes create path and return it
+        return node.path;
+    } else {
+      // if not then construct queue and head pointer
+        let queue = [];
+        let head = 0;
+      // Push Start Node
+        queue.push({square: start, path: [start]});
+      // Loops over queue as long as it is not empty
+        do{
+        if (head > 1000) return "OVER LIMIT";
+        // Conditional check for target
+        if (this.#sameSquare(queue[head].square, end)){
+            if (this.shortestPath.length == 0)
+            this.shortestPath[0] = queue[head].path;
+            else if (this.shortestPath[0].length > queue[head].path)
+            this.shortestPath[0] = queue[head].path;            
+          // return queue[head].path;
+        }
+        // create nodes
+        let childSquares = this.#returnPotentialSquares(queue[head].square);
+        console.log(childSquares);
+        // Remove Nodes that have been visited in Path before & Enqueue Nodes with their paths
+        childSquares.forEach((square) => {
+          // If square is present in queue[head].path then ignore
+            if (this.#includes(queue[head].path, square)) return
+          // Otherwise create the object
+            let sq = {square: square, path: [...queue[head].path, square]};
+          // Enqueue the object
+            queue.push(sq);
+        });
+        // Move onto the next node in the queue
+        console.log(`HEAD: ${head}`, "QUEUE[HEAD].SQUARE: ", queue[head].square);
+        console.log("Path: ", queue[head].path);
+        head++;
+        } while(queue[head] != undefined);
+    
+        }
+    }
+    // (3) check for potential squares from current node
+    // (4) Enqueue the potential squares of current node in an object alongside its path
+    // (5) move on onto next node in queue
+    }
+
+
+
+
+
+
 
 
 let k = new Knight();
-
-
-let x = k.dropInvalid([[1, 2], [8, 8], [81, 19], [-5, 0], [7, 7]]);
-console.log(x);
+console.log(k.knightTravails([0, 0], [7, 7]));
+console.log(k.shortestPath);
