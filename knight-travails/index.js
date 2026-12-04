@@ -31,6 +31,11 @@ class Knight{
         if (sq1[0] === sq2[0] && sq1[1] === sq2[1]) return true
         return false
     }
+    #handleOutput(arr){
+        console.log(arr);
+        console.log("You made it in ", arr[0].length - 1, " moves!", "\t", "Here is your path:");
+        arr[0].forEach((el)=> console.log(el));
+    }
   // [1, 2]
     knightTravails(start, end){
       // Create Path
@@ -47,9 +52,11 @@ class Knight{
         queue.push({square: start, path: [start]});
       // Loops over queue as long as it is not empty
         do {
+            console.log("THIS IS THE OBJ OF: ", queue[head].square);
             if (head > 1000) return "OVER LIMIT";
             // Conditional check if target square was reached
             if (this.#sameSquare(queue[head].square, end)){
+                console.log("HERE!!");
                 // If path tracker is empty
                 if (this.shortestPath.length == 0)
                     // Assign the path leading to target square as the first element
@@ -58,7 +65,6 @@ class Knight{
                 else if (this.shortestPath[0].length > queue[head].path.length)
                     // Assign whichever path that is the shortest as THE first element in the tracker 
                     this.shortestPath[0] = queue[head].path;            
-            // return queue[head].path;
         }
         // create nodes
         let childSquares = this.#returnPotentialSquares(queue[head].square);
@@ -68,15 +74,17 @@ class Knight{
           // If square is present in queue[head].path then ignore
             if (this.#includes(queue[head].path, square)) return
             // Log square as visited as soon as it is being processed
-            if (!this.#includes(this.visited, square))
-                this.visited.push(square);
-            else
+            if (!this.#includes(this.visited, square)){
+                if (!this.#sameSquare(square, end))
+                    this.visited.push(square);
+            } else{
                 // If square is present in visited then ignore
-                return
+                console.log(square, " has been visited and is now being ignored!")
+                return}
           // Otherwise create the object
             let sq = {square: square, path: [...queue[head].path, square]};
           // Enqueue the object
-            console.log("Square of: ", sq.square, "Path of: ", sq.path);
+            console.log("Square of: ", sq.square, "Path of: ", sq.path, "Is being pushed");
             queue.push(sq);
         });
         // Move onto the next node in the queue
@@ -85,11 +93,9 @@ class Knight{
         } while(queue[head] != undefined);
     
         }
+        this.#handleOutput(this.shortestPath);
     }
-    // (3) check for potential squares from current node
-    // (4) Enqueue the potential squares of current node in an object alongside its path
-    // (5) move on onto next node in queue
-    }
+}
 
 
 
@@ -100,5 +106,3 @@ class Knight{
 
 let k = new Knight();
 console.log(k.knightTravails([0, 0], [7, 7]));
-console.log(k.shortestPath);
-console.log(k.visited);
